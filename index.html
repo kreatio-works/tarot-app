@@ -5,19 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>今日の1枚 タロット占い</title>
 <style>
-:root{--ink:#17332f;--bg:#c9dbd5;--red:#b83c22}
+:root{--ink:#f6f0e2;--bg:#252849;--red:#f7cd62}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif;line-height:1.8;overflow-x:hidden}
 main{max-width:860px;margin:auto;padding:36px 20px 28px;min-height:100dvh;display:flex;flex-direction:column}
 header{text-align:center}
+h1,h2{font-family:"Hiragino Mincho ProN","Yu Mincho",serif}
+h1,h2{font-family:"Hiragino Mincho ProN","Yu Mincho",serif}
 h1{font-size:clamp(28px,6vw,42px);line-height:1.3;margin:0}
 .ph{display:inline-block}
 #date{margin:4px 0 0}
 svg{display:block;width:100%;height:auto}
 #pick{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center}
 #fan{display:flex;justify-content:center;padding:44px 0 36px}
-#fan button{width:clamp(76px,17vw,128px);flex:none;margin:0 clamp(-19px,-2.4vw,-14px);padding:0;border:0;background:none;cursor:pointer;border-radius:9px;transform:translateY(var(--y)) rotate(var(--r));transition:transform .2s;filter:drop-shadow(0 2px 3px #17332f55)}
+#fan button{width:clamp(76px,17vw,128px);flex:none;margin:0 clamp(-19px,-2.4vw,-14px);padding:0;border:0;background:none;cursor:pointer;border-radius:9px;transform:translateY(var(--y)) rotate(var(--r));transition:transform .2s;filter:drop-shadow(0 3px 4px #0b0c1a88)}
 #fan button:hover,#fan button:focus-visible{transform:translateY(calc(var(--y) - 16px)) rotate(var(--r))}
 :focus-visible{outline:3px solid var(--red);outline-offset:3px}
 #result{flex:1;display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:48px;align-items:center;padding:32px 0}
@@ -149,71 +151,91 @@ const CARDS = [
 ];
 </script>
 <script>
-// カードの絵。すべてこのアプリ用に図形で描いたオリジナル。
-const INK="#17332f",RED="#cf4a2e",YEL="#e3a92b",BLU="#3d7f9c",PAP="#fdfbf5",GRN="#4f8a68";
-const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
-const P=(d,f)=>`<path d="${d}" fill="${f}"/>`;
-const L=(d,c=INK,w=3)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+// カードの絵(ステンドグラス風)。すべてこのアプリ用に図形で描いたオリジナル。
+const LEAD="#1b1a20",PAPER="#f3ecdd",TAU=Math.PI*2;
+const n1=v=>+v.toFixed(1),pt=(x,y,r,a)=>`${n1(x+r*Math.cos(a))} ${n1(y+r*Math.sin(a))}`;
+const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join("");
+const F=(c,w=2)=>`fill="${c}" stroke="${LEAD}" stroke-width="${n1(w)}" stroke-linejoin="round"`;
+const P=(d,c,w)=>`<path d="${d}" ${F(c,w)}/>`,C=(x,y,r,c,w)=>`<circle cx="${x}" cy="${y}" r="${r}" ${F(c,w)}/>`;
+const L=(d,w=2,c=LEAD)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const bar=(d,c,w=4)=>L(d,w+3.4)+L(d,w,c); // 縁取りつきの棒
 const G=(t,s)=>`<g transform="${t}">${s}</g>`;
-const star=(x,y,r,f,n=8,k=.42)=>{let d="";for(let i=0;i<n*2;i++){const a=Math.PI*i/n-Math.PI/2,q=i%2?r*k:r;d+=(i?"L":"M")+(x+q*Math.cos(a)).toFixed(1)+" "+(y+q*Math.sin(a)).toFixed(1)}return P(d+"Z",f)};
-const crown=(x,y,s,f=YEL)=>G(`translate(${x} ${y}) scale(${s})`,P("M-15 8L-18 -10L-8 -2L0 -14L8 -2L18 -10L15 8Z",f));
-const drop=(x,y,f)=>P(`M${x} ${y-6}Q${x+7} ${y+4} ${x} ${y+6}Q${x-7} ${y+4} ${x} ${y-6}Z`,f);
-// 100×140 の枠に描く
+const star=(x,y,r,c,n=5,k=.45,w)=>P("M"+Array.from({length:n*2},(_,i)=>pt(x,y,i%2?r*k:r,TAU*i/n/2-TAU/4)).join("L")+"Z",c,w);
+const drop=(x,y,c)=>P(`M${x} ${y-9}Q${x+9} ${y+6} ${x} ${y+8}Q${x-9} ${y+6} ${x} ${y-9}Z`,c);
+const crown=(x,y,k=1,c="#f6c344")=>G(`translate(${x} ${y}) scale(${k})`,P("M-13 7L-15 -8L-7 -1L0 -12L7 -1L15 -8L13 7Z",c));
+const inf=(x,y)=>bar(`M${x} ${y}C${x-6} ${y-9} ${x-17} ${y-8} ${x-17} ${y}S${x-6} ${y+9} ${x} ${y}S${x+17} ${y-8} ${x+17} ${y}S${x+6} ${y-9} ${x} ${y}Z`,"#f6dc8a",2.6);
+const hills=(a,b)=>P("M0 172Q38 158 72 170T140 164V210H0Z",a)+P("M0 187Q50 176 90 186T140 183V210H0Z",b);
+const moonD=(x,y,r)=>`M${n1(x+r*.35)} ${y-r}A${r} ${r} 0 1 0 ${n1(x+r*.35)} ${y+r}A${n1(r*1.12)} ${n1(r*1.12)} 0 0 1 ${n1(x+r*.35)} ${y-r}Z`;
+const flower=(x,y,r,c,m="#7a3d22")=>rep(8,i=>P(`M${x} ${y}L${pt(x,y,r,TAU*(i-.4)/8)}L${pt(x,y,r,TAU*(i+.4)/8)}Z`,c,1.6))+C(x,y,r*.4,m,1.6);
+const SKIN="#f3d3a8";
+const person=(x,y,k,robe,panel,hair="#7a3d22",o={})=>G(`translate(${x} ${y}) scale(${k})`,
+ (o.halo?C(0,8,18,o.halo):"")+P("M-12 8Q-13 -7 0 -7T12 8L14 25H-14Z",hair)+P("M-24 90Q-26 36 0 23Q26 36 24 90Z",robe)+P("M-7 25Q0 31 7 25L10 90H-10Z",panel)
+ +C(0,8,10,SKIN)+L("M-6 8q2 2 4 0M2 8q2 2 4 0M-2 13q2 1.5 4 0",1.3)+(o.top||""));
+let uid=0;
+const ARCH="M12 200V88Q12 32 70 32T128 88V200Z";
+function glass(cols,s,n=16,cx=70,cy=92){
+ const id="g"+(++uid),a=i=>TAU*i/n;
+ return `<clipPath id="${id}"><path d="${ARCH}"/></clipPath><g clip-path="url(#${id})">`+rep(n,i=>P(`M${cx} ${cy}L${pt(cx,cy,60,a(i))}L${pt(cx,cy,60,a(i+1))}Z`,cols[i%cols.length])
+ +P(`M${pt(cx,cy,60,a(i))}L${pt(cx,cy,190,a(i))}L${pt(cx,cy,190,a(i+1))}L${pt(cx,cy,60,a(i+1))}Z`,cols[(i+1)%cols.length]))+C(cx,cy,8,cols[0])+s+`</g><path d="${ARCH}" fill="none" stroke="${LEAD}" stroke-width="4"/>`;
+}
+const DAY=["#7fc0e0","#a9d8ea","#5fa9d3","#c5e5ee"],NIGHT=["#24418e","#3568b4","#2d2f78","#4a86c4"],GOLD=["#f7d774","#f2b84b","#fae7a6","#f0a93b"],ROSE=["#f0b7b4","#f7d6c9","#e39aa3","#fae6d4"],VIO=["#8a74bd","#b7a3d6","#6d5aa6","#cdbfe4"],MINT=["#9fd3c0","#cbe7d6","#7dbfae","#e2f0dc"],DUSK=["#5a2f6b","#8b3f74","#3b2a63","#b4506f"];
+const goblet=(x,y,k)=>G(`translate(${x} ${y}) scale(${k})`,P("M-15 -20H15Q15 4 3 8V16Q3 19 11 20V23H-11V20Q-3 19 -3 16V8Q-15 4 -15 -20Z","#f0b93a",2/k)+P("M-14.5 -12H14.5L12 -4H-12Z","#2f8f7f",1.6/k));
+const wing=s=>P(`M${s*8} 34Q${s*30} -4 ${s*52} 6Q${s*56} 40 ${s*16} 58Z`,"#f4f0e2")+L(`M${s*14} 44L${s*47} 12M${s*17} 51L${s*51} 26`,1.8);
 const MAJOR_ART=[
- ()=>C(76,28,12,YEL)+P("M0 140V104L56 92L62 140Z",GRN)+L("M24 92L50 40",INK,3)+P("M38 34Q50 22 62 36Q60 54 48 52Q36 48 38 34Z",RED)+star(80,112,7,PAP,5)+star(80,112,5,BLU,5),
- ()=>L("M34 34C34 18 50 18 50 28S66 38 66 24S50 18 50 28S34 46 34 34",YEL,4)+L("M50 50V92",RED,5)+star(50,50,9,YEL)+P("M12 96H88V104H12Z",INK)+L("M22 104V128M78 104V128",INK,5)+C(28,88,7,YEL)+P("M66 82H80Q80 94 73 95Q66 94 66 82Z",BLU),
- ()=>P("M12 24H26V124H12Z",INK)+P("M74 24H88V124H74Z",PAP)+L("M74 24H88V124H74Z",INK,2)+C(50,54,17,BLU)+C(57,49,14,PAP)+P("M34 88Q42 82 50 88Q58 82 66 88V112Q58 106 50 112Q42 106 34 112Z",RED),
- ()=>crown(50,34,1.2)+P("M50 54C28 54 26 80 50 100C74 80 72 54 50 54Z",RED)+L("M20 126Q22 100 30 84M80 126Q78 100 70 84",GRN,3)+[92,102,112].map(y=>P(`M24 ${y}l-9 -7l3 10ZM76 ${y}l9 -7l-3 10Z`,YEL)).join(""),
- ()=>P("M22 126V52L34 42H66L78 52V126Z",RED)+P("M34 126V62H66V126Z",PAP)+crown(50,30,1.1)+L("M50 72V112",INK,4)+C(50,72,7,YEL)+P("M16 88H34V96H16ZM66 88H84V96H66Z",INK),
- ()=>L("M50 20V78M38 32H62M32 45H68M28 58H72",YEL,5)+G("translate(50 104) rotate(45)",L("M0 -26V18M0 18h8M0 8h6",INK,4)+C(0,-26,6,INK))+G("translate(50 104) rotate(-45)",L("M0 -26V18M0 18h-8M0 8h-6",RED,4)+C(0,-26,6,RED)),
- ()=>star(50,28,15,YEL,12,.6)+P("M50 72C36 48 8 64 22 88Q30 102 50 118Q70 102 78 88C92 64 64 48 50 72Z",RED)+P("M50 72V118Q70 102 78 88C92 64 64 48 50 72Z",BLU),
- ()=>P("M18 34H82L74 48H26Z",BLU)+star(35,41,4,YEL)+star(50,41,4,YEL)+star(65,41,4,YEL)+L("M28 48V78M72 48V78",INK,3)+P("M20 78H80L72 104H28Z",RED)+[30,70].map(x=>C(x,110,14,INK)+C(x,110,10,PAP)+L(`M${x-10} 110h20M${x} 100v20`,INK,2)+C(x,110,3,YEL)).join(""),
- ()=>star(50,72,38,YEL,14,.74)+C(50,72,23,RED)+P("M32 56l-3 -12l13 5ZM68 56l3 -12l-13 5Z",RED)+C(42,68,2.6,INK)+C(58,68,2.6,INK)+P("M45 76H55L50 82Z",INK)+L("M50 82V86M43 88Q50 92 57 88",INK,2)+L("M38 22C38 14 50 14 50 21S62 28 62 21S50 14 50 21S38 28 38 21",INK,3),
- ()=>P("M0 140L30 100L58 122L78 106L100 140Z",BLU)+L("M50 22V34",INK,3)+P("M36 40L50 30L64 40Z",INK)+P("M38 44H62V80H38Z",INK)+P("M42 48H58V76H42Z",PAP)+star(50,62,11,YEL,6,.5)+P("M34 80H66V86H34Z",INK),
- ()=>C(50,70,38,INK)+C(50,70,32,PAP)+L([0,1,2,3].map(i=>{const a=i*Math.PI/4,x=31*Math.cos(a),y=31*Math.sin(a);return`M${50-x} ${70-y}L${50+x} ${70+y}`}).join(""),BLU,3)+C(50,70,13,RED)+star(50,70,8,YEL)+star(16,22,7,YEL,4)+star(84,118,7,YEL,4),
- ()=>L("M50 26V114M20 44H80",INK,4)+C(50,26,6,YEL)+P("M34 114H66V122H34Z",INK)+L("M20 44L10 78H30ZM80 44L70 78H90Z",INK,2)+P("M8 78H32Q30 92 20 92Q10 92 8 78Z",RED)+P("M68 78H92Q90 92 80 92Q70 92 68 78Z",BLU),
- ()=>L("M16 22H84M22 22V128M78 22V128",GRN,6)+L("M50 22V44",YEL,3)+L("M50 44V74L34 60L50 52",BLU,6)+P("M38 72H62L58 98H42Z",RED)+star(50,110,18,YEL,12,.65)+C(50,110,9,PAP),
- ()=>L("M28 124L68 24",INK,4)+P("M70 20Q26 16 14 56Q38 34 66 36Z",BLU)+C(74,106,12,YEL)+P("M56 106H100V118H56Z",PAP)+L("M54 106H94",INK,3)+L("M40 124V104",GRN,3)+star(40,100,7,RED,5,.6),
- ()=>P("M14 34H42Q42 58 28 60Q14 58 14 34Z",YEL)+P("M26 58H30V72H26ZM18 72H38V77H18Z",YEL)+P("M58 82H86Q86 106 72 108Q58 106 58 82Z",RED)+P("M70 106H74V120H70ZM62 120H82V125H62Z",RED)+L("M40 44Q66 48 70 82",BLU,6)+C(72,34,10,YEL),
- ()=>P("M28 50Q8 38 18 16Q24 34 42 38ZM72 50Q92 38 82 16Q76 34 58 38Z",INK)+P("M26 44H74L62 82L50 92L38 82Z",RED)+P("M34 54L46 60L36 64ZM66 54L54 60L64 64Z",YEL)+[34,50,66].map((x,i)=>`<ellipse cx="${x}" cy="${i%2?116:112}" rx="10" ry="6" fill="none" stroke="${INK}" stroke-width="3"/>`).join(""),
- ()=>P("M34 126L38 54H66L70 126Z",INK)+G("rotate(14 60 40)",crown(58,38,1.1))+P("M46 66H56V80H46ZM48 92H58V106H48Z",YEL)+P("M92 12L66 44H78L62 72L92 38H80Z",RED)+drop(22,70,YEL)+drop(26,96,RED)+drop(82,94,YEL),
- ()=>star(50,46,26,YEL)+[[18,24],[82,24],[14,64],[86,64],[30,84],[70,84]].map(a=>star(a[0],a[1],6,RED,8)).join("")+P("M0 108Q12 100 25 108T50 108T75 108T100 108V140H0Z",BLU)+L("M10 122Q18 117 26 122M56 126Q64 121 72 126",PAP,2),
- ()=>C(50,42,25,YEL)+C(60,36,21,PAP)+drop(22,76,RED)+drop(50,82,RED)+drop(78,76,RED)+P("M6 126V84H26V126ZM74 126V84H94V126Z",INK)+P("M4 84H28L16 74ZM72 84H96L84 74Z",INK)+L("M50 132Q38 118 50 108T50 92",BLU,5),
- ()=>star(50,56,40,YEL,16,.68)+C(50,56,21,RED)+C(43,53,2.4,PAP)+C(57,53,2.4,PAP)+L("M42 62Q50 69 58 62",PAP,2.5)+[20,50,80].map(x=>L(`M${x} 132V114`,GRN,3)+star(x,110,9,YEL,9,.6)+C(x,110,4,INK)).join(""),
- ()=>G("rotate(-28 50 50)",P("M16 46H66L88 32V68L66 54H16Z",YEL)+P("M40 54H60V74H40Z",PAP)+L("M40 54H60V74H40ZM50 54V74M40 64H60",RED,3))+P("M14 126L22 98H40L34 126ZM60 126L66 98H84L88 126Z",INK)+L("M12 126H92",INK,4),
- ()=>`<ellipse cx="50" cy="70" rx="32" ry="44" fill="none" stroke="${GRN}" stroke-width="8" stroke-dasharray="10 3"/>`+C(50,70,19,BLU)+P("M36 62Q46 54 54 62T66 68Q58 80 48 76T36 62Z",YEL)+[[13,20,RED],[87,20,YEL],[13,120,BLU],[87,120,INK]].map(a=>star(a[0],a[1],8,a[2],4)).join("")
+ ()=>glass(GOLD,C(104,64,13,"#fff3c4")+P("M0 166L88 160L78 210H0Z","#3f8f4e")+P("M0 184L83 182L76 210H0Z","#2a7a72")+bar("M50 128L84 84","#8a5a2e",3)+person(48,80,.92,"#d8405a","#f7c95a","#7a3d22",{top:P("M-11 3Q-8 -13 6 -10L14 2Z","#2f8f7f")+L("M7 -9Q17 -19 20 -10",2.4,"#d8405a")})+P("M78 88Q74 70 90 70T101 86Q90 97 78 88Z","#3568b4")+P("M98 190q-2 -12 8 -12q2 -8 9 -5l5 5q-3 5 -8 4v8Z","#fff"),18,104,64),
+ ()=>glass(["#e2572f","#f08a2c","#c93d43","#f7b35a"],inf(70,57)+bar("M92 108L104 76","#fff3c4",3)+star(104,70,9,"#f7d774",8)+person(70,72,1,"#d8405a","#f4f0e2")+P("M20 150H120V162H20Z","#8a5a2e")+P("M28 162H38V210H28ZM102 162H112V210H102Z","#6b4322")+P("M38 162H102V210H38Z","#3568b4")+goblet(36,134,.62)+C(104,140,9,"#f6c344")+star(104,140,6,"#fbe9a0",5,.45,1.2)+bar("M54 143H82","#dfe7ec",3)),
+ ()=>glass(NIGHT,P("M20 62H40V200H20Z","#33303d")+P("M16 54H44V64H16Z","#8a74bd")+P("M100 62H120V200H100Z","#f4f0e2")+P("M96 54H124V64H96Z","#8a74bd")+person(70,80,1.2,"#4a86c4","#c5e5ee","#2d2f78",{halo:"#c5e5ee",top:P("M-10 0H10L7 -8H-7Z","#f4f0e2")+C(0,-12,6,"#f6dc8a")})+P("M50 146H90V164H50Z","#fae7a6")+L("M56 152H84M56 158H78",1.6)+P(moonD(68,184,13),"#f6dc8a",1.6)),
+ ()=>glass(MINT,hills("#6fae5c","#3f8f4e")+person(70,78,1.2,"#e07a8c","#f7d6c9","#c98a35",{halo:"#fae7a6",top:crown(0,-7,.8)})+P("M70 146C54 132 58 119 70 128C82 119 86 132 70 146Z","#d8405a")+[24,38,102,116].map((x,j)=>bar(`M${x} 200V${j%3?152:140}`,"#c99a2e",1.6)+rep(3,i=>{const y=(j%3?146:134)+i*9;return P(`M${x} ${y+8}q-9 -3 -7 -11q7 2 7 11ZM${x} ${y+8}q9 -3 7 -11q-7 2 -7 11Z`,"#f6c344",1.4)})).join("")),
+ ()=>glass(["#f0a05a","#f7c98a","#e07a45","#fae0b4"],P("M0 176L30 126L54 170L88 120L140 180V210H0Z","#a34a3a")+P("M36 200V86L44 70H96L104 86V200Z","#8b3f74")+P("M36 86L30 74L44 70ZM104 86L110 74L96 70Z","#f6c344")+person(70,80,1.2,"#c93030","#f2b84b","#e9e4d8",{top:crown(0,-7,.95)+P("M-9 12Q-8 28 0 30Q8 28 9 12Q0 20 -9 12Z","#e9e4d8")})+bar("M104 186V116","#f6c344",3)+C(104,108,8,"#3568b4")+C(40,150,9,"#f6c344")+L("M40 141V136M37 138H43")),
+ ()=>glass(VIO,P("M22 62H36V200H22ZM104 62H118V200H104Z","#dcd4c4")+person(70,84,1.15,"#c93d43","#f4f0e2","#dcd4c4",{halo:"#f7d774",top:P("M-10 1L-12 -12L0 -27L12 -12L10 1Z","#f6c344")+L("M-11 -6H11M-11 -12H11")})+bar("M104 192V84M94 96H114M97 106H111","#f6c344",3)+[-1,1].map(s=>G(`translate(70 176) rotate(${s*42})`,bar("M0 14V-10M0 10H6","#f7d774",2.6)+C(0,-14,5,"#f7d774"))).join("")),
+ ()=>glass(ROSE,C(70,62,15,"#f7d774")+rep(10,i=>P(`M${pt(70,62,15,TAU*(i-.3)/10)}L${pt(70,62,25,TAU*i/10)}L${pt(70,62,15,TAU*(i+.3)/10)}Z`,"#f08a2c",1.6))+hills("#7dbfae","#3f8f4e")+person(45,98,1,"#3568b4","#a9d8ea","#4b2d1c")+person(95,98,1,"#d8405a","#f7d6c9","#c98a35")+P("M70 156C44 134 52 112 70 126C88 112 96 134 70 156Z","#c93030")+L("M70 126V156")),
+ ()=>glass(DAY,hills("#f2b84b","#c98a35")+P("M26 132V74H34V132ZM106 132V74H114V132Z","#f6c344")+person(70,74,.86,"#dfe7ec","#4a86c4","#7a3d22",{top:star(0,-10,8,"#f6c344")})+P("M18 78Q70 34 122 78L112 84Q70 62 28 84Z","#3568b4")+star(48,69,4.5,"#fae7a6",5,.45,1.3)+star(70,63,4.5,"#fae7a6",5,.45,1.3)+star(92,69,4.5,"#fae7a6",5,.45,1.3)+P("M26 126H114L106 168H34Z","#c93d43")+P("M52 126H88L70 162Z","#f6c344")+[34,106].map(x=>C(x,172,18,"#f7d774")+rep(4,i=>L(`M${pt(x,172,18,TAU*i/8)}L${pt(x,172,-18,TAU*i/8)}`))+C(x,172,5,"#c93030")).join("")),
+ ()=>glass(MINT,inf(70,50)+rep(16,i=>P(`M70 116L${pt(70,116,48,TAU*(i-.55)/16)}L${pt(70,116,55,TAU*i/16)}L${pt(70,116,48,TAU*(i+.55)/16)}Z`,i%2?"#e2572f":"#f08a2c"))+C(46,88,9,"#f2b84b")+C(94,88,9,"#f2b84b")+C(70,116,32,"#f7c95a")+P("M62 100H78L82 124L70 130L58 124Z","#fae7a6")+P("M62 120H78L70 129Z","#7a3d22")+L("M50 108q5 4 10 0M80 108q5 4 10 0M70 129V135M58 134Q64 141 70 135Q76 141 82 134",2.2)+[[28,182],[56,190],[84,190],[112,182]].map(a=>flower(a[0],a[1],11,"#e07a8c","#f7d774")).join("")),
+ ()=>glass(NIGHT,P("M0 178L30 138L52 170L92 128L140 180V210H0Z","#7ea9d8")+P("M30 138L22 149L31 153L38 149ZM92 128L80 141L92 147L104 141Z","#fff")+P("M0 190L70 176L140 192V210H0Z","#dfe7ec")+bar("M38 188V92","#8a5a2e",3)+person(64,82,1.12,"#66708f","#8d97b5","#4a5270",{top:P("M-14 16Q-17 -14 0 -17T14 16L10 6Q8 -5 0 -5T-10 6Z","#66708f")+P("M-9 13Q-7 30 0 33Q7 30 9 13Q0 19 -9 13Z","#f4f0e2")})+L("M104 84V94",2.4)+P("M94 94H114L110 88H98Z","#f6c344")+P("M94 94H114V120H94Z","#fff3c4")+star(104,107,9,"#f2a93b",6,.5)+P("M92 120H116V125H92Z","#f6c344"),16,104,107),
+ ()=>glass(["#3b8fc9","#63b1da","#8a74bd","#5fa9d3"],[[28,72],[112,72],[28,178],[112,178]].map((a,i)=>star(a[0],a[1],11,["#f7d774","#e07a8c","#7dbfae","#f08a2c"][i],4,.35)).join("")+rep(12,i=>P(`M70 118L${pt(70,118,46,TAU*i/12)}A46 46 0 0 1 ${pt(70,118,46,TAU*(i+1)/12)}Z`,["#f6c344","#e2572f","#fae7a6"][i%3]))+rep(8,i=>P(`M70 118L${pt(70,118,31,TAU*i/8)}A31 31 0 0 1 ${pt(70,118,31,TAU*(i+1)/8)}Z`,i%2?"#24418e":"#7ea9d8"))+C(70,118,13,"#f6c344")+star(70,118,10,"#c93d43",8,.5)+rep(8,i=>{const a=TAU*(i+.5)/8;return C(n1(70+46*Math.cos(a)),n1(118+46*Math.sin(a)),4.5,"#fff3c4",1.6)}),16,70,118),
+ ()=>glass(VIO,P("M34 184H106V210H34Z","#8b3f74")+P("M65 66H75V164L70 176L65 164Z","#dfe7ec")+L("M70 66V160",1.4)+P("M66 50H74V64H66Z","#c93d43")+C(70,48,6,"#f6c344")+P("M22 66Q46 58 70 66Q94 58 118 66V74Q94 66 70 74Q46 66 22 74Z","#f6c344")+[36,104].map((x,i)=>L(`M${x} 70L${x-16} 116M${x} 70L${x+16} 116`,1.8)+P(`M${x-19} 116H${x+19}Q${x+15} 134 ${x} 134T${x-19} 116Z`,i?"#3568b4":"#d8405a")).join("")+star(36,108,7,"#f7d774")+P("M104 116C94 108 98 99 104 104C110 99 114 108 104 116Z","#f7d6c9",1.6)),
+ ()=>glass(["#2a7a72","#4fa594","#7dbfae","#3b8f83"],P("M18 200V56H30V200ZM110 200V56H122V200Z","#8a5a2e")+P("M14 48H126V60H14Z","#a9713a")+[[30,68],[44,64],[98,64],[112,68]].map(a=>P(`M${a[0]} ${a[1]}q-9 7 0 16q9 -9 0 -16Z`,"#6fae5c",1.6)).join("")+bar("M70 60V84","#f7d774",2)+rep(12,i=>P(`M70 156L${pt(70,156,28,TAU*(i-.4)/12)}L${pt(70,156,28,TAU*(i+.4)/12)}Z`,"#f7d774",1.6))+P("M64 82H76V118H64Z","#d8405a")+P("M64 100L88 92L90 101L72 116Z","#d8405a")+P("M54 114H86L83 144H57Z","#3568b4")+P("M66 114H74V144H66Z","#a9d8ea")+C(70,156,12,SKIN)+P("M58 158Q60 172 70 172T82 158Q70 168 58 158Z","#c98a35")+L("M63 154q2.5 -2 5 0M72 154q2.5 -2 5 0M67 148q3 -2 6 0",1.4)),
+ ()=>glass(DUSK,P("M42 172A28 28 0 0 1 98 172Z","#f7c95a")+rep(5,i=>P(`M${pt(70,172,28,-TAU/2*(i+.25)/5)}L${pt(70,172,42,-TAU/2*(i+.5)/5)}L${pt(70,172,28,-TAU/2*(i+.75)/5)}Z`,"#f08a2c",1.6))+P("M0 172H140V210H0Z","#4b6f8f")+P("M0 186H140V210H0Z","#35526f")+bar("M100 194L92 66","#8a5a2e",3)+P("M94 68Q62 38 28 74Q62 62 94 80Z","#dfe7ec")+P("M44 200Q38 118 52 100Q66 82 80 100Q92 118 88 200Z","#33303d")+P("M60 128L66 200H46Q46 160 60 128Z","#4b4760")+C(66,108,12,"#f4f0e2")+P("M60 116H72V125H60Z","#f4f0e2")+`<circle cx="61.5" cy="107" r="3" fill="${LEAD}"/><circle cx="70.5" cy="107" r="3" fill="${LEAD}"/>`+L("M64 119V124M68 119V124",1.4)+bar("M28 196V172","#6fae5c",1.6)+flower(28,166,11,"#fff","#f7d774")),
+ ()=>glass(["#a9d8ea","#fae7a6","#7fc0e0","#f7d6c9"],hills("#6fae5c","#3b8fc9")+G("translate(70 74)",wing(-1)+wing(1))+person(70,74,1.12,"#f4f0e2","#f2b84b","#c98a35",{halo:"#f7d774"})+P("M46 122Q74 120 92 150L86 156Q70 132 44 130Z","#3b8fc9")+goblet(40,126,.75)+goblet(94,160,.75)),
+ ()=>glass(["#8e2433","#5a1c3a","#b8392f","#431a3d"],P("M46 84Q18 72 24 40Q36 62 60 70ZM94 84Q122 72 116 40Q104 62 80 70Z","#dcd4c4")+P("M44 88L22 92L42 104ZM96 88L118 92L98 104Z","#a34a3a")+P("M44 74H96L92 116L70 142L48 116Z","#c9552f")+P("M58 74H82L78 112L70 118L62 112Z","#e58a4e")+P("M50 88L64 95L52 100ZM90 88L76 95L88 100Z","#f7d774")+L("M64 126Q70 130 76 126",2.2)+star(70,60,10,"#f7d774")+P("M62 140L70 162L78 140L70 144Z","#33303d")+rep(5,i=>`<ellipse cx="${30+i*20}" cy="${180+(i%2)*4}" rx="13" ry="7" fill="none" stroke="${LEAD}" stroke-width="6.4"/><ellipse cx="${30+i*20}" cy="${180+(i%2)*4}" rx="13" ry="7" fill="none" stroke="#b9c3cc" stroke-width="3"/>`)),
+ ()=>glass(["#2d2f78","#4b3a86","#24305e","#5d4a94"],P("M0 184L44 168L100 170L140 186V210H0Z","#4a5270")+P("M46 190L52 88H90L96 190Z","#b9a58a")+L("M51 112H91M50 136H93M48 162H95M70 88V112M62 112V136M80 136V162",1.8)+P("M48 90V76H56V82H66V76H76V82H86V76H94V90Z","#dcc9a4")+P("M58 118H68V132Q63 136 58 132ZM74 142H84V156Q79 160 74 156Z","#f2a93b")+G("rotate(24 50 60)",crown(52,56,1.1))+P("M124 34L84 66H98L78 94L118 62H104L132 38Z","#f7d774")+P("M88 90Q100 78 96 66Q112 80 104 96ZM50 88Q40 80 44 70Q32 82 40 94Z","#e2572f")+[[28,120],[112,124],[30,154],[114,158]].map((a,i)=>drop(a[0],a[1],i%2?"#f7d774":"#f08a2c")).join("")),
+ ()=>glass(NIGHT,star(70,82,32,"#f7d774",8,.45)+star(70,82,17,"#fff3c4",8,.5)+[[32,84],[108,84],[42,122],[98,122],[24,112],[116,112]].map(a=>star(a[0],a[1],8,"#c5e5ee",8,.45,1.5)).join("")+P("M0 166Q38 154 70 164V210H0Z","#3f8f4e")+P("M56 166Q100 156 140 166V210H40Q66 186 56 166Z","#3b8fc9")+L("M74 180Q86 175 98 180M66 192Q82 186 100 192",1.8)+P("M54 142L64 131L82 140L78 158L60 160Z","#c9552f")+P("M80 141Q94 142 94 176H86Q86 154 78 151Z","#a9d8ea")+flower(28,182,9,"#e07a8c","#f7d774"),16,70,82),
+ ()=>glass(NIGHT,C(70,92,38,"#7ea9d8")+P(moonD(72,92,31),"#f6dc8a")+L("M41 92H57M46 72L60 80M46 112L60 104")+star(88,92,10,"#fff3c4")+P("M0 176L40 160L70 170L100 160L140 176V210H0Z","#2a7a72")+P("M58 210L64 170H76L88 210Z","#e7c46a")+[26,114].map(x=>P(`M${x-10} 176V140L${x} 130L${x+10} 140V176Z`,"#8b3f74")+C(x,150,4,"#f6dc8a")).join("")),
+ ()=>glass(["#3b8fc9","#f2a93b","#63b1da","#f7c95a"],rep(12,i=>P(`M${pt(70,92,26,TAU*i/12)}L${pt(70,92,47,TAU*(i+.5)/12)}L${pt(70,92,26,TAU*(i+1)/12)}Z`,i%2?"#e2572f":"#f08a2c"))+C(70,92,27,"#f9cf4a")+L("M55 88q5 -4 10 0M75 88q5 -4 10 0M60 100Q70 110 80 100",2.4)+P("M0 164L45 156H95L140 164V210H0Z","#3f8f4e")+L("M45 156V210M95 156V210")+[28,70,112].map(x=>flower(x,176,14,"#f7c33c")).join(""),20),
+ ()=>glass(["#a9d8ea","#f7d6c9","#7fc0e0","#fae7a6"],G("translate(70 54) scale(.84)",wing(-1)+wing(1))+person(70,56,.88,"#d8405a","#f4f0e2","#c98a35",{halo:"#f7d774"})+P("M74 86L108 104L104 122L72 92Z","#f6c344")+P("M20 128Q22 112 38 116Q50 104 64 114Q80 104 94 116Q114 110 120 128Q118 142 100 138H40Q22 142 20 128Z","#f4f0e2")+P("M0 184H140V210H0Z","#3f8f4e")+[36,70,104].map((x,i)=>bar(`M${x-5} 172L${x-13} 154M${x+5} 172L${x+13} 154`,SKIN,3)+P(`M${x-10} 192Q${x-10} 168 ${x} 168T${x+10} 192Z`,["#3568b4","#8a74bd","#2f8f7f"][i])+C(x,161,7,SKIN)+P(`M${x-16} 188H${x+16}V206H${x-16}Z`,"#8d97b5")).join(""),16,70,70),
+ ()=>glass(["#8a74bd","#63b1da","#b7a3d6","#3b8fc9"],[[26,74],[114,74],[26,184],[114,184]].map((a,i)=>star(a[0],a[1],12,["#f7d774","#e07a8c","#f08a2c","#fff3c4"][i],4,.4)).join("")+rep(20,i=>{const p=j=>{const a=TAU*j/20;return[(70+38*Math.cos(a)),(120+56*Math.sin(a)),(70+28*Math.cos(a)),(120+45*Math.sin(a))].map(n1)},a=p(i),b=p(i+1);return P(`M${a[0]} ${a[1]}L${b[0]} ${b[1]}L${b[2]} ${b[3]}L${a[2]} ${a[3]}Z`,i%5==0?"#c93d43":i%2?"#6fae5c":"#3f8f4e")})+`<ellipse cx="70" cy="120" rx="28" ry="45" ${F("#fae7a6")}/>`+person(70,86,.72,"#e07a8c","#8a74bd","#7a3d22",{halo:"#f7d774"})+bar("M56 116L48 104M84 116L92 104",SKIN,3)+star(47,101,5,"#f6c344",5,.45,1.4)+star(93,101,5,"#f6c344",5,.45,1.4),16,70,120)
 ];
-const SUIT_ART={
- "ワンド":G("rotate(18)",P("M-3.5 -20H3.5V20H-3.5Z",RED)+P("M3 -10Q14 -20 14 -8Q10 -3 3 -5ZM-3 4Q-14 -6 -14 6Q-10 10 -3 9Z",GRN)),
- "カップ":P("M-13 -17H13Q13 5 0 6Q-13 5 -13 -17Z",BLU)+P("M-2 5H2V14H-2ZM-9 14H9V19H-9Z",BLU)+P("M-9 -13H9V-9H-9Z",YEL),
- "ソード":P("M0 -22L4 -15V8H-4V-15Z",INK)+P("M-12 8H12V12H-12Z",YEL)+P("M-2 12H2V21H-2Z",RED),
- "ペンタクル":C(0,0,17,YEL)+`<circle r="13" fill="none" stroke="${INK}" stroke-width="1.5"/>`+star(0,0,10,INK,5,.4)
+// 小アルカナ
+const SUITS={
+ "ワンド":{bg:["#fbe3c0","#f8d3a2","#fdf0d6","#f4c48f"],robe:"#c9442f",panel:"#f7c95a",ground:"#c98a35",em:w=>P("M-4 -21H4V21H-4Z","#a9713a",w)+P("M-4 -21L0 -29L4 -21Z","#e2572f",w)+P("M4 -6Q17 -20 18 -5Q12 2 4 0ZM-4 8Q-17 -5 -18 9Q-12 15 -4 14Z","#4f9a56",w)},
+ "カップ":{bg:["#d6eaf1","#bcdceb","#eaf4f3","#a9d0e4"],robe:"#3568b4",panel:"#c5e5ee",ground:"#3b8fc9",em:w=>P("M-15 -22H15Q15 3 3 7V15Q3 19 11 20V24H-11V20Q-3 19 -3 15V7Q-15 3 -15 -22Z","#f0b93a",w)+P("M-14.5 -14H14.5L12.5 -5H-12.5Z","#d8405a",w)},
+ "ソード":{bg:["#e3dcee","#cfc4e2","#f1ecf4","#beb1d8"],robe:"#6d5aa6",panel:"#dfe7ec",ground:"#66708f",em:w=>P("M0 -29L5 -20V8H-5V-20Z","#a9d8ea",w)+P("M-13 8H13V13H-13Z","#f6c344",w)+P("M-3 13H3V24H-3Z","#8b3f74",w)},
+ "ペンタクル":{bg:["#dcecd2","#c5e0bd","#eef5e2","#b0d3aa"],robe:"#3f8f4e",panel:"#f7d774",ground:"#8a5a2e",em:w=>C(0,0,21,"#f6c344",w)+star(0,0,18,"#e2572f",5,.4,w*.8)}
 };
-const POS={1:[[50,70]],2:[[50,40],[50,100]],3:[[50,34],[28,96],[72,96]],4:[[28,40],[72,40],[28,100],[72,100]],
-5:[[24,34],[76,34],[50,70],[24,106],[76,106]],6:[[28,30],[72,30],[28,70],[72,70],[28,110],[72,110]],
-7:[[28,30],[72,30],[50,50],[28,72],[72,72],[28,112],[72,112]],8:[[28,28],[72,28],[50,48],[28,70],[72,70],[50,92],[28,112],[72,112]],
-9:[[22,28],[50,28],[78,28],[22,70],[50,70],[78,70],[22,112],[50,112],[78,112]],10:[[26,18],[74,18],[50,36],[26,54],[74,54],[26,88],[74,88],[50,105],[26,122],[74,122]]};
+const POS={1:[[70,118]],2:[[70,80],[70,154]],3:[[70,74],[42,150],[98,150]],4:[[44,84],[96,84],[44,154],[96,154]],
+5:[[42,80],[98,80],[70,118],[42,158],[98,158]],6:[[46,74],[94,74],[46,120],[94,120],[46,166],[94,166]],
+7:[[70,58],[38,92],[102,92],[70,116],[38,144],[102,144],[70,174]],8:[[50,66],[90,66],[32,102],[108,102],[50,136],[90,136],[32,172],[108,172]],
+9:[[70,58],[36,86],[104,86],[70,100],[36,130],[104,130],[70,142],[36,174],[104,174]],10:[[70,54],[38,78],[102,78],[70,94],[38,118],[102,118],[70,134],[38,158],[102,158],[70,176]]};
 function minorArt(c){
- const s=SUIT_ART[c.suit],at=(x,y,k)=>G(`translate(${x} ${y}) scale(${k})`,s);
- if(c.rank<=10)return (c.rank===1?star(50,70,46,"#f3e3b8",16,.7):"")+POS[c.rank].map(p=>at(p[0],p[1],c.rank===1?1.7:c.rank<4?1.15:c.rank<7?.9:.68)).join("");
- const robe={"ワンド":RED,"カップ":BLU,"ソード":GRN,"ペンタクル":YEL}[c.suit],k=c.rank;
- const head=C(46,46,14,PAP)+`<circle cx="46" cy="46" r="14" fill="none" stroke="${INK}" stroke-width="2.5"/>`+C(41,46,1.6,INK)+C(51,46,1.6,INK)+L("M42 52Q46 55 50 52",INK,1.8);
- const hat=k===11?P("M30 40Q32 22 60 28L62 40Z",robe)+L("M58 30Q72 22 74 12",RED,3)
-  :k===12?P("M31 44Q31 26 46 26Q61 26 61 44H54V36H38V44Z",INK)+P("M44 26Q44 10 60 12Q54 18 50 26Z",RED)
-  :k===13?P("M30 44Q26 70 34 72L36 40ZM62 44Q66 70 58 72L56 40Z",INK)+crown(46,30,.85)
-  :crown(46,28,1.05)+P("M34 52Q36 72 46 74Q56 72 58 52Q46 62 34 52Z",INK);
- return P("M14 132Q16 68 46 62Q76 68 78 132Z",robe)+P("M40 64H52L49 132H43Z",INK)+head+hat+at(80,88,.95);
+ const s=SUITS[c.suit],r=c.rank,at=(x,y,k)=>G(`translate(${x} ${y}) scale(${k})`,s.em(n1(1.9/k)));
+ if(r===1)return glass(s.bg,rep(16,i=>P(`M70 118L${pt(70,118,52,TAU*(i-.4)/16)}L${pt(70,118,52,TAU*(i+.4)/16)}Z`,i%2?"#f7d774":"#fff3c4"))+C(70,118,42,s.panel)+at(70,118,1.45),16,70,118);
+ if(r<=10)return glass(s.bg,POS[r].map(p=>at(p[0],p[1],r<3?1.15:r<5?.98:r<7?.8:.62)).join(""),16,70,118);
+ const top=r===11?P("M-12 2Q-10 -13 6 -11L14 1Z",s.panel)+L("M8 -10Q18 -20 21 -10",2.6,s.robe)
+  :r===12?P("M-12 14V2Q-12 -12 0 -12T12 2V14H7V3H-7V14Z","#b9c3cc")+P("M0 -12Q-2 -26 12 -24Q8 -18 8 -10Z",s.robe)
+  :r===13?crown(0,-7,.85):crown(0,-7,1)+P("M-9 12Q-8 28 0 30Q8 28 9 12Q0 20 -9 12Z","#7a5a45");
+ return glass(s.bg,(r>12?P("M28 200V84L38 68H94L104 84V200Z",r===13?"#e07a8c":"#8b3f74"):"")+P("M0 182Q60 170 140 182V210H0Z",s.ground)+person(66,82,1.18,s.robe,s.panel,["#c98a35","#7a3d22","#4b2d1c","#7a5a45"][r-11],{top})+at(104,144,.95));
 }
 const ROMAN=["0","I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI","XVII","XVIII","XIX","XX","XXI"];
+const SERIF=`font-family="'Hiragino Mincho ProN','Yu Mincho',serif" text-anchor="middle" fill="${LEAD}"`;
 function faceSVG(c){
- const no=c.major!==undefined?ROMAN[c.major]:c.suit;
- return `<svg viewBox="0 0 140 230" aria-hidden="true"><rect width="140" height="230" rx="9" fill="${PAP}"/><rect x="7" y="7" width="126" height="216" rx="5" fill="none" stroke="${INK}" stroke-width="1.5"/>
- <text x="70" y="26" text-anchor="middle" font-size="12" fill="${INK}">${no}</text>${G("translate(17 34) scale(1.06)",c.major!==undefined?MAJOR_ART[c.major]():minorArt(c))}
- <text x="70" y="210" text-anchor="middle" font-size="${c.name.length>8?11:14}" font-weight="700" fill="${INK}">${c.name}</text></svg>`;
+ const major=c.major!==undefined;
+ return `<svg viewBox="0 0 140 230" aria-hidden="true"><rect width="140" height="230" rx="9" fill="${PAPER}"/><text x="70" y="23" font-size="11" ${SERIF}>${major?ROMAN[c.major]:c.suit}</text>${major?MAJOR_ART[c.major]():minorArt(c)}<text x="70" y="217" font-size="${c.name.length>8?11.5:13.5}" font-weight="700" ${SERIF}>${c.name}</text></svg>`;
 }
 function backSVG(){
- let s="";for(let y=0;y<7;y++)for(let x=0;x<4;x++)s+=star(25+x*30,25+y*30,(x+y)%2?6:10,(x+y)%2?RED:YEL,8,.4);
- return `<svg viewBox="0 0 140 230" aria-hidden="true"><rect width="140" height="230" rx="9" fill="${PAP}"/><rect x="6" y="6" width="128" height="218" rx="5" fill="${INK}"/>${s}</svg>`;
+ const id="g"+(++uid),ring=(r1,r2,n,cols,o=0)=>rep(n,i=>{const a=TAU*(i+o)/n,b=TAU*(i+1+o)/n;return P(`M${pt(70,115,r1,a)}L${pt(70,115,r2,a)}L${pt(70,115,r2,b)}L${pt(70,115,r1,b)}Z`,cols[i%cols.length])});
+ return `<svg viewBox="0 0 140 230" aria-hidden="true"><rect width="140" height="230" rx="9" fill="${PAPER}"/><clipPath id="${id}"><rect x="8" y="8" width="124" height="214" rx="5"/></clipPath><g clip-path="url(#${id})">`
+ +ring(84,150,16,["#2d2f78","#24418e"])+ring(56,84,16,["#3568b4","#8b3f74"],.5)+ring(34,56,16,["#2f8f7f","#f2a93b"])+ring(0,34,8,["#c93d43","#e2572f"],.5)+star(70,115,28,"#f7d774",8,.5)+C(70,115,8,"#fff3c4")
+ +[[28,28],[112,28],[28,202],[112,202]].map(a=>star(a[0],a[1],12,"#f7d774",4,.4)).join("")+`</g><rect x="8" y="8" width="124" height="214" rx="5" fill="none" stroke="${LEAD}" stroke-width="4"/></svg>`;
 }
 </script>
 <script>
