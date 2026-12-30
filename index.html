@@ -34,8 +34,6 @@ h2{font-size:clamp(26px,5vw,36px);line-height:1.35;margin:0;outline:none}
 #pos{margin:0 0 4px}
 #key{font-weight:700;font-size:19px;color:var(--red);margin:10px 0}
 #text{font-size:18px;max-width:27em;margin:0}
-#again{margin-top:26px;font:inherit;font-size:14px;color:inherit;background:none;border:1.5px solid var(--ink);border-radius:8px;padding:8px 16px;cursor:pointer}
-#again:hover{background:var(--ink);color:#fff}
 .note{font-size:13px;margin:18px 0 0}
 footer{text-align:center;font-size:13px}
 @media(max-width:600px){#result{grid-template-columns:1fr;gap:24px}.scene{width:190px;margin:auto}#words{text-align:center}#text{text-align:left;margin:auto}
@@ -50,7 +48,7 @@ footer{text-align:center;font-size:13px}
 <section id="result" hidden>
  <div class="scene"><div class="flip" id="flip"><div class="face" id="face"></div><div class="back" id="back"></div></div></div>
  <div id="words"><p id="pos"></p><h2 id="name" tabindex="-1"></h2><p id="key"></p><p id="text"></p>
- <p class="note">今日のカードは、日付が変わるまで同じです。</p><button id="again">引き直す（試作版の確認用）</button></div>
+ <p class="note">今日のカードは、日付が変わるまで同じです。</p></div>
 </section>
 <footer>占いはお楽しみとしてご利用ください。</footer>
 </main>
@@ -245,7 +243,6 @@ function start(){
 }
 for(let i=0;i<7;i++){const b=document.createElement("button"),k=i-3;b.innerHTML=backSVG();b.setAttribute("aria-label",`${i+1}枚目のカードを選ぶ`);
   b.style.setProperty("--r",k*5+"deg");b.style.setProperty("--y",k*k*3.5+"px");b.onclick=draw;$("fan").append(b)}
-$("again").onclick=()=>{save(null);start();$("fan").firstChild.focus()};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&shownDay!==today())start()});
 start();
 </script>
