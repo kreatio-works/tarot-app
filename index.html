@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>今日の1枚 タロット占い</title>
+<meta name="theme-color" content="#252849">
+<meta name="apple-mobile-web-app-title" content="今日の1枚">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
 :root{--ink:#f6f0e2;--bg:#252849;--red:#f7cd62}
 *{box-sizing:border-box}
@@ -15,6 +20,8 @@ h1,h2{font-family:"Hiragino Mincho ProN","Yu Mincho",serif}
 h1,h2{font-family:"Hiragino Mincho ProN","Yu Mincho",serif}
 h1{font-size:clamp(28px,6vw,42px);line-height:1.3;margin:0}
 .ph{display:inline-block}
+h1{display:flex;align-items:center;justify-content:center;gap:.35em}
+.logo{width:auto;height:1.55em;flex:none}
 #date{margin:4px 0 0}
 svg{display:block;width:100%;height:auto}
 #pick{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center}
@@ -45,7 +52,7 @@ footer{text-align:center;font-size:13px}
 </head>
 <body>
 <main>
-<header><h1>今日の1枚</h1><p id="date"></p></header>
+<header><h1><svg class="logo" viewBox="16 6 88 108" aria-hidden="true"><clipPath id="logo"><path d="M22 108V56Q22 12 60 12T98 56V108Z"/></clipPath><g clip-path="url(#logo)"><path d="M56 60L179.6 100.2L132.4 165.2Z" fill="#3568b4" stroke="#1b1a20" stroke-width="3" stroke-linejoin="round"/><path d="M56 60L132.4 165.2L56.0 190.0Z" fill="#4a86c4" stroke="#1b1a20" stroke-width="3" stroke-linejoin="round"/><path d="M56 60L56.0 190.0L-20.4 165.2Z" fill="#3568b4" stroke="#1b1a20" stroke-width="3" stroke-linejoin="round"/><path d="M56 60L-20.4 165.2L-67.6 100.2Z" fill="#4a86c4" stroke="#1b1a20" stroke-width="3" stroke-linejoin="round"/><path d="M56 60L-67.6 100.2L-67.6 19.8Z" fill="#3568b4" stroke="#1b1a20" stroke-width="3" stroke-linejoin="round"/><path d="M56 60L-67.6 19.8L-20.4 -45.2Z" fill="#4a86c4" stroke="#1b1a20" stroke-width="3" stroke-linejoin="round"/><path d="M56 60L-20.4 -45.2L56.0 -70.0Z" fill="#3568b4" stroke="#1b1a20" stroke-width="3" stroke-linejoin="round"/><path d="M56 60L56.0 -70.0L132.4 -45.2Z" fill="#4a86c4" stroke="#1b1a20" stroke-width="3" stroke-linejoin="round"/><path d="M56 60L132.4 -45.2L179.6 19.8Z" fill="#3568b4" stroke="#1b1a20" stroke-width="3" stroke-linejoin="round"/><path d="M56 60L179.6 19.8L179.6 100.2Z" fill="#4a86c4" stroke="#1b1a20" stroke-width="3" stroke-linejoin="round"/><path d="M15 98Q60 82 105 98V115H15Z" fill="#2f8f7f" stroke="#1b1a20" stroke-width="3" stroke-linejoin="round"/><path d="M67 30A29 29 0 1 0 82 74A25 25 0 0 1 67 30Z" fill="#f7d774" stroke="#1b1a20" stroke-width="3.4" stroke-linejoin="round"/><path d="M80.0 36.0L83.4 43.3L91.4 44.3L85.5 49.8L87.1 57.7L80.0 53.8L72.9 57.7L74.5 49.8L68.6 44.3L76.6 43.3Z" fill="#fff3c4" stroke="#1b1a20" stroke-width="2.8" stroke-linejoin="round"/></g><path d="M22 108V56Q22 12 60 12T98 56V108Z" fill="none" stroke="#f3ecdd" stroke-width="7" stroke-linejoin="round"/></svg>今日の1枚</h1><p id="date"></p></header>
 <section id="pick"><p><span class="ph">深呼吸をして、</span><span class="ph">気になるカードを1枚選んでください。</span></p><div id="fan"></div></section>
 <section id="result" hidden>
  <div class="scene"><div class="flip" id="flip"><div class="face" id="face"></div><div class="back" id="back"></div></div></div>
