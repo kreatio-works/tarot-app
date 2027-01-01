@@ -48,6 +48,8 @@ h2{font-size:clamp(26px,5vw,36px);line-height:1.35;margin:0;outline:none}
 #send a,#send button{display:inline-block;min-height:48px;margin:4px 6px;padding:9px 24px;border:0;border-radius:8px;font-weight:700;font-size:16px;line-height:30px;font-family:inherit;cursor:pointer;text-decoration:none}
 #line{background:#06c755;color:#10231a}
 #copy{background:var(--ink);color:var(--bg)}
+#pic{background:var(--red);color:var(--bg)}
+#shot{display:block;width:min(100%,300px);margin:14px auto 0}
 #sendMsg{margin:8px 0 0;font-size:15px}
 #sendMsg:empty{display:none}
 #sendText{width:100%;max-width:36em;height:180px;margin-top:10px;font-size:16px;line-height:1.7;font-family:inherit}
@@ -67,8 +69,9 @@ footer{text-align:center;font-size:13px}
  <p class="note">今日のカードは、日付が変わるまで同じです。</p></div>
 </section>
 <section id="send" aria-label="結果を送る" hidden>
- <a id="line" href="https://line.me/R/share" target="_blank" rel="noopener" hidden>LINEで送る</a><button id="copy" type="button">結果をコピー</button>
+ <a id="line" href="https://line.me/R/share" target="_blank" rel="noopener" hidden>LINEで送る</a><button id="copy" type="button">結果をコピー</button><button id="pic" type="button" hidden>絵を保存</button>
  <p id="sendMsg" role="status"></p>
+ <img id="shot" alt="カードの絵と結果をまとめた画像" hidden>
  <textarea id="sendText" readonly aria-label="送る文章" hidden></textarea>
 </section>
 <footer>占いはお楽しみとしてご利用ください。</footer>
@@ -265,6 +268,39 @@ const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{return nu
 const save=v=>{try{v?localStorage.setItem(KEY,JSON.stringify(v)):localStorage.removeItem(KEY)}catch{}};
 function random(n){const a=new Uint32Array(1),max=Math.floor(2**32/n)*n;do crypto.getRandomValues(a);while(a[0]>=max);return a[0]%n}
 const PHONE=/iPhone|iPad|Android/i.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1; // PC版LINEは文章入りのリンクに未対応
+// 結果を1枚の絵(PNG)にまとめる。押したときすぐ渡せるよう、カードを表示した時点で作っておく
+let pic=null;
+async function makePic(d,c,m,day,label){
+  const img=new Image();
+  await new Promise((ok,ng)=>{img.onload=ok;img.onerror=ng;img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(faceSVG(c).replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="560" height="920" '))});
+  const W=1080,H=1600,cv=document.createElement("canvas"),g=cv.getContext("2d"),[y,mo,da]=day.split("-");cv.width=W;cv.height=H;
+  const mincho='"Hiragino Mincho ProN","Yu Mincho",serif',maru='"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif';
+  const put=(t,yy,f,col="#f6f0e2")=>{g.font=f;g.fillStyle=col;g.fillText(t,W/2,yy,W-100)};
+  g.fillStyle="#252849";g.fillRect(0,0,W,H);g.textAlign="center";
+  put("今日の1枚",96,`700 60px ${mincho}`);put(`${y}年${mo}月${da}日`,152,`34px ${maru}`);
+  g.save();g.translate(W/2,650);if(d.rev)g.rotate(Math.PI);g.drawImage(img,-280,-460,560,920);g.restore();
+  put(label+(d.rev?"逆位置（上下さかさま）":"正位置"),1180,`34px ${maru}`);put(c.name,1256,`700 64px ${mincho}`);put(m[0],1326,`700 40px ${maru}`,"#f7cd62");
+  g.font=`38px ${maru}`;const lines=[""];
+  for(const ch of m[1]){const i=lines.length-1;if(g.measureText(lines[i]+ch).width>880&&!"、。」ーっゃゅょ".includes(ch))lines.push(ch);else lines[i]+=ch}
+  lines.forEach((t,i)=>put(t,1398+i*58,`38px ${maru}`));
+  const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
+  return{blob,url:cv.toDataURL("image/png"),name:`tarot-${y}-${mo}-${da}.png`};
+}
+function preparePic(...a){
+  pic=null;$("pic").hidden=$("shot").hidden=true;const turn=preparePic.turn=(preparePic.turn||0)+1;
+  makePic(...a).then(p=>{if(turn===preparePic.turn){pic=p;$("pic").hidden=false}}).catch(()=>{}); // 絵を作れない環境ではボタンを出さない
+}
+function showPic(t){$("shot").src=pic.url;$("shot").hidden=false;$("sendMsg").textContent=t}
+const HOLD=PHONE?"下の絵を長押しして保存してから、LINEのトークで選んで送ってください。":"下の絵を右クリックして保存してください。";
+const sharable=()=>{try{return PHONE&&navigator.canShare({files:[new File([""],"a.png",{type:"image/png"})]})}catch{return false}};
+if(sharable())$("pic").textContent="絵も送る";
+$("pic").onclick=async()=>{
+  if(!pic)return;const p=pic;$("sendMsg").textContent="";
+  if(sharable())try{return await navigator.share({files:[new File([p.blob],p.name,{type:"image/png"})]})}catch(e){if(e&&e.name==="AbortError")return;return showPic("共有画面を開けませんでした。"+HOLD)}
+  if(PHONE)return showPic(HOLD);
+  const a=document.createElement("a"),u=URL.createObjectURL(p.blob);a.href=u;a.download=p.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),9999);
+  $("sendMsg").textContent="絵を保存しました。LINEのトークで選んで送れます。";
+};
 let message="";
 function sendView(d,c,m){
   const [y,mo,da]=d.day.split("-");
@@ -283,7 +319,7 @@ function show(d,animate){
   $("name").textContent=c.name;$("key").textContent=m[0];$("text").textContent=m[1];
   $("flip").className="flip"+(d.rev?" reversed":"")+(animate?" go":"");
   $("words").className=animate?"go":"";
-  sendView(d,c,m);
+  sendView(d,c,m);preparePic(d,c,m,d.day,"");
   $("pick").hidden=true;$("result").hidden=false;
   if(animate){scrollTo(0,0);$("name").focus({preventScroll:true})}
 }
